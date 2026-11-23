@@ -72,6 +72,7 @@ void UADGA_HitReact::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 	{
 		MontageTask->OnCompleted.AddDynamic(this, &UADGA_HitReact::OnHitReactMontageEnded);
 		MontageTask->OnInterrupted.AddDynamic(this, &UADGA_HitReact::OnHitReactMontageEnded);
+		MontageTask->OnCancelled.AddDynamic(this, &UADGA_HitReact::OnHitReactMontageEnded);
 		MontageTask->ReadyForActivation();
 	}
 	else

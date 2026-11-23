@@ -33,6 +33,11 @@ void UADGA_Attack::ActivateAbility(const FGameplayAbilitySpecHandle Handle, cons
 	UAbilitySystemComponent* ASC = GetAbilitySystemComponentFromActorInfo();
 	if (!ASC) return;
 	
+	if (ASC->HasMatchingGameplayTag(GameplayTags::State::CanFatal))
+	{
+		
+	}
+	
 	ASC->AddLooseGameplayTag(CurrentComboTag);
 	
 	if (!ApplyComboStaminaCost(CurrentComboIndex))

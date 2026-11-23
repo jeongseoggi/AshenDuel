@@ -19,6 +19,7 @@ void UADGA_Launch::ActivateAbility(const FGameplayAbilitySpecHandle Handle, cons
 	{
 		MontageTask->OnCompleted.AddDynamic(this, &UADGA_Launch::OnLaunchCharacterMotageEnded);
 		MontageTask->OnInterrupted.AddDynamic(this, &UADGA_Launch::OnLaunchCharacterMotageEnded);
+		MontageTask->OnCancelled.AddDynamic(this, &UADGA_Launch::OnLaunchCharacterMotageEnded);
 		MontageTask->ReadyForActivation();
 	}
 	
