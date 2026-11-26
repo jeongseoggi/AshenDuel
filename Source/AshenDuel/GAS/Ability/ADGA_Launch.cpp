@@ -13,7 +13,7 @@ void UADGA_Launch::ActivateAbility(const FGameplayAbilitySpecHandle Handle, cons
 	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
 	
 	UAbilityTask_PlayMontageAndWait* MontageTask = UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy(this,
-		NAME_None, LaunchMontage);
+		NAME_None, LaunchMontage);   
 	
 	if (MontageTask)
 	{

@@ -80,13 +80,15 @@ void ULockOnComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 	else
 	{
-		LockOn();
+		LockOn(DeltaTime);
 	}
 }
 
 void ULockOnComponent::ToggleLockOn()
 {
-	if (OwnerASC->HasMatchingGameplayTag(GameplayTags::State::LockOn))
+	if (!OwnerASC) GetOwnerASC();
+	
+	if (OwnerASC && OwnerASC->HasMatchingGameplayTag(GameplayTags::State::LockOn))
 	{
 		StopLockOn();
 	}
@@ -171,14 +173,59 @@ AActor* ULockOnComponent::FindClosestTarget(const TArray<AActor*>& TargetActors)
 	return ClosestTargetActor;
 }
 
-void ULockOnComponent::LockOn()
+void ULockOnComponent::LockOn(float DeltaTime)
 {
+	if (!OwnerChar || !OwnerChar->GetController() || !LockOnTargetActor) return;
+
 	const FRotator CurrentControlRotation = OwnerChar->GetControlRotation();
-	const FVector TargetLocation = LockOnTargetActor->GetActorLocation() - FVector(0.f,  0.f, 150.0f);
-	const FRotator TargetLookAtRotation = UKismetMathLibrary::FindLookAtRotation(OwnerChar->GetActorLocation(), TargetLocation);
-	
-	const FRotator InterpRotation = FMath::RInterpTo(CurrentControlRotation, TargetLookAtRotation, GetWorld()->GetDeltaSeconds(), LockOnRotateSpeed);
-	OwnerChar->GetController()->SetControlRotation(FRotator(InterpRotation.Pitch, InterpRotation.Yaw, CurrentControlRotation.Roll));
+
+	const FVector TargetActorLocation = LockOnTargetActor->GetActorLocation();
+	FVector TargetLocation = TargetActorLocation;
+	if (const AADBossCharacter* BossChar = Cast<AADBossCharacter>(LockOnTargetActor))
+	{
+		if (const USphereComponent* TargetSphere = BossChar->GetTargetingSphereComponent())
+		{
+			TargetLocation = TargetSphere->GetComponentLocation();
+		}
+	}
+
+	const FVector OwnerLocation = OwnerChar->GetActorLocation();
+	const FVector CameraLocation = OwnerCamera ? OwnerCamera->GetComponentLocation() : OwnerLocation;
+
+	// Yaw는 카메라 위치 기준으로 계산해 초근접 시 180도 급회전 방지
+	const FVector YawOrigin = (FVector::DistSquared2D(CameraLocation, TargetLocation) > FMath::Square(50.0f))
+		? CameraLocation
+		: OwnerLocation;
+	const FRotator TargetYawRot = UKismetMathLibrary::FindLookAtRotation(YawOrigin, TargetLocation);
+
+	// Pitch는 액터 중심 높이 기준 + 최소 수평 거리 보정으로 살짝 위에서 안정적으로 내려다보도록 계산
+	const float Dist2D = FVector::Dist2D(OwnerLocation, TargetLocation);
+	const float EffectiveDist2D = FMath::Max(Dist2D, MinPitchCalcDistance);
+	const float DeltaZ = TargetActorLocation.Z - OwnerLocation.Z;
+	const float BasePitch = FMath::RadiansToDegrees(FMath::Atan2(DeltaZ, EffectiveDist2D));
+
+	const float DistancePitchOffset = FMath::GetMappedRangeValueClamped(
+		FVector2D(150.0f, 600.0f),
+		FVector2D(CloseLockOnPitchOffset, FarLockOnPitchOffset),
+		Dist2D
+	);
+	const float DesiredPitch = FMath::Clamp(BasePitch + DistancePitchOffset, MinLockOnPitch, MaxLockOnPitch);
+
+	const float NewYaw = FMath::RInterpTo(
+		FRotator(0.f, CurrentControlRotation.Yaw, 0.f),
+		FRotator(0.f, TargetYawRot.Yaw, 0.f),
+		DeltaTime,
+		LockOnYawSpeed
+	).Yaw;
+
+	const float NewPitch = FMath::FInterpTo(
+		FRotator::NormalizeAxis(CurrentControlRotation.Pitch),
+		DesiredPitch,
+		DeltaTime,
+		LockOnPitchSpeed
+	);
+
+	OwnerChar->GetController()->SetControlRotation(FRotator(NewPitch, NewYaw, CurrentControlRotation.Roll));
 	OwnerChar->SetLockOnState(true);
 }
 
@@ -223,5 +270,3 @@ void ULockOnComponent::StopLockOn()
 		OwnerChar->SetLockOnState(false);
 	}
 }
-
-

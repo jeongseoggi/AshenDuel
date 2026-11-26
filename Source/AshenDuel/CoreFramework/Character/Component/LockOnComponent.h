@@ -35,7 +35,7 @@ private:
 	
 	AActor* FindClosestTarget(const TArray<AActor*>& TargetActors);
 	
-	void LockOn();
+	void LockOn(float DeltaTime);
 	void StartLockOn();
 	void StopLockOn();
 	
@@ -47,7 +47,25 @@ protected:
 	float LockOnReleaseDist = 1000.0f;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="LockOn|Var")
-	float LockOnRotateSpeed = 20.0f;
+	float LockOnYawSpeed = 12.0f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="LockOn|Var")
+	float LockOnPitchSpeed = 4.0f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="LockOn|Var")
+	float CloseLockOnPitchOffset = -20.0f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="LockOn|Var")
+	float FarLockOnPitchOffset = -24.0f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="LockOn|Var")
+	float MinLockOnPitch = -30.0f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="LockOn|Var")
+	float MaxLockOnPitch = 10.0f;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="LockOn|Var")
+	float MinPitchCalcDistance = 250.0f;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="LockOn|Var")
 	TEnumAsByte<EDrawDebugTrace::Type> DrawDebugType = EDrawDebugTrace::Type::ForDuration;
