@@ -9,6 +9,7 @@
 #include "AshenDuel/CoreFramework/Character/ADBossCharacter.h"
 #include "AshenDuel/CoreFramework/Character/AI/ADAIController.h"
 #include "BehaviorTree/BlackboardComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 void UADGA_BasicAttack::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
                                         const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo,
@@ -21,6 +22,11 @@ void UADGA_BasicAttack::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
 	
 	AIController->GetBlackboardComponent()->SetValueAsFloat("OptimalAttackDistance", OptimalAttackDistance);
 	
+	
+	BossChar = Cast<AADBossCharacter>(GetAvatarActorFromActorInfo());
+	if (!BossChar) return;
+	
+	BossChar->GetCharacterMovement()->bUseControllerDesiredRotation = false;
 	
 	GetWorld()->GetTimerManager().SetTimer(WarpUpdateTimerHandle, this, &UADGA_BasicAttack::UpdateWarpTargetLoop, 0.02f, true);
 	UpdateWarpTargetLoop();
@@ -68,6 +74,9 @@ void UADGA_BasicAttack::EndAbility(const FGameplayAbilitySpecHandle Handle, cons
 		}
 	}
 	
+	GetWorld()->GetTimerManager().ClearTimer(WarpUpdateTimerHandle);
+	BossChar->GetCharacterMovement()->bUseControllerDesiredRotation = true;
+	
 	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
 }
 
@@ -97,7 +106,7 @@ void UADGA_BasicAttack::UpdateWarpTargetLoop()
 		TargetRotation.Pitch = 0.0f;
 		TargetRotation.Roll = 0.0f;
 		
-		AIController->SetControlRotation(TargetRotation);
+		//AIController->SetControlRotation(TargetRotation);
 		
 		MotionWarpingComp->AddOrUpdateWarpTargetFromLocationAndRotation(TEXT("CombatTarget"), TargetLocation, TargetRotation);
 	}

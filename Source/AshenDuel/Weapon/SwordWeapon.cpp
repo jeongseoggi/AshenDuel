@@ -27,7 +27,7 @@ void ASwordWeapon::ActivateTrail(UNiagaraSystem* InTrailSystem, FName InSocketNa
 		InSocketName,
 		FVector::ZeroVector,
 		FRotator::ZeroRotator,
-		EAttachLocation::SnapToTargetIncludingScale,
+		EAttachLocation::SnapToTarget,
 		true
 	);
 }

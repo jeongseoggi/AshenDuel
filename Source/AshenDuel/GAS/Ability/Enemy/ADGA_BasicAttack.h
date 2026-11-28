@@ -6,9 +6,8 @@
 #include "AshenDuel/GAS/Ability/ADGameplayAbility.h"
 #include "ADGA_BasicAttack.generated.h"
 
-/**
- * 
- */
+class AADBossCharacter;
+
 UCLASS()
 class ASHENDUEL_API UADGA_BasicAttack : public UADGameplayAbility
 {
@@ -35,6 +34,9 @@ protected:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "AI|BBValue")
 	FGameplayTag AbilityTriggerTagName;
+	
+	UPROPERTY(VisibleAnywhere, Category = "BossChar")
+	TObjectPtr<AADBossCharacter> BossChar;
 	
 	FTimerHandle WarpUpdateTimerHandle;
 };
