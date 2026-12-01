@@ -7,6 +7,7 @@
 #include "ANS_WeaponTrail.generated.h"
 
 class UNiagaraSystem;
+class UNiagaraComponent;
 
 UCLASS()
 class ASHENDUEL_API UANS_WeaponTrail : public UAnimNotifyState
@@ -23,4 +24,11 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Trail")
 	FName SocketName = TEXT("Trail_Start");
+
+#if WITH_EDITORONLY_DATA
+	UPROPERTY(EditAnywhere, Category = "Trail|Preview")
+	FName PreviewFallbackSocketName = TEXT("FX_SlashTail");
+
+	TWeakObjectPtr<UNiagaraComponent> PreviewTrailComp;
+#endif
 };
